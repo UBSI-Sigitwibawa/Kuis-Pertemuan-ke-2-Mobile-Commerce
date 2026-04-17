@@ -1,205 +1,339 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Kuis Smart City - Mobile</title>
-    <style>
-        :root {
-            --primary: #0d2a4a;
-            --bg: #f4f7f9;
-            --text: #333;
-            --border-radius: 12px;
-        }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        
-        body { 
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.5;
-        }
-
-        .wrap { 
-            width: 100%;
-            max-width: 480px; /* Ukuran maksimal smartphone */
-            margin: 0 auto;
-            padding: 15px;
-            min-height: 100vh;
-        }
-
-        .header { 
-            background: var(--primary); 
-            color: #fff; 
-            border-radius: var(--border-radius); 
-            padding: 1.25rem; 
-            margin-bottom: 1.25rem;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-        }
-
-        .header h1 { font-size: 1.1rem; font-weight: 600; margin-bottom: 6px; line-height: 1.3; }
-        .header p { font-size: 0.85rem; opacity: 0.8; }
-
-        .section-title { font-size: 13px; font-weight: 600; color: #666; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-
-        /* Form Identity - Full width di mobile */
-        .identity-grid { display: flex; flex-direction: column; gap: 15px; margin-bottom: 1.5rem; }
-        .field { display: flex; flex-direction: column; gap: 6px; }
-        .field label { font-size: 13px; font-weight: 500; color: #555; }
-        .field input { 
-            height: 48px; /* Lebih tinggi untuk touch */
-            padding: 0 12px; 
-            border: 1.5px solid #d1d5db; 
-            border-radius: 8px; 
-            font-size: 16px; /* Mencegah auto-zoom di iOS */
-            transition: border-color 0.2s;
-        }
-        .field input:focus { border-color: var(--primary); outline: none; }
-
-        .progress-bar { height: 6px; background: #e0e0e0; border-radius: 3px; margin-bottom: 1rem; }
-        .progress-fill { height: 100%; background: #1d6fa5; border-radius: 3px; transition: width 0.3s; }
-        
-        .q-counter { font-size: 14px; color: #666; margin-bottom: 10px; font-weight: 500; }
-        
-        .q-card { 
-            background: #fff; 
-            border-radius: var(--border-radius); 
-            padding: 1.25rem; 
-            margin-bottom: 1rem;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-        }
-
-        .q-text { font-size: 1rem; font-weight: 600; margin-bottom: 1.25rem; color: #111; }
-
-        /* Opsi Jawaban Touch-Friendly */
-        .opt { 
-            display: flex; 
-            align-items: center; 
-            gap: 12px; 
-            padding: 14px; 
-            border: 1.5px solid #eee; 
-            border-radius: 10px; 
-            margin-bottom: 10px; 
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-        .opt:active { transform: scale(0.98); }
-        .opt.selected { background: #eff6ff; border-color: #3b82f6; }
-        
-        .opt-letter { 
-            width: 28px; height: 28px; border-radius: 50%; 
-            background: #f0f0f0; display: flex; align-items: center; 
-            justify-content: center; font-size: 13px; font-weight: 600; 
-            flex-shrink: 0; color: #666;
-        }
-        .opt.selected .opt-letter { background: #3b82f6; color: #fff; }
-        .opt-text { font-size: 14px; color: #333; }
-
-        .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; gap: 10px; }
-        
-        .btn { 
-            flex: 1;
-            height: 48px;
-            border: none;
-            border-radius: 10px; 
-            font-size: 14px; 
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: opacity 0.2s;
-        }
-        .btn-prev { background: #e5e7eb; color: #4b5563; }
-        .btn-primary { background: var(--primary); color: #fff; }
-        .btn:disabled { opacity: 0.4; }
-
-        /* Results */
-        .result-card { background: #fff; border-radius: var(--border-radius); padding: 1.5rem; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        .score-circle { width: 90px; height: 90px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1rem; }
-        .score-num { font-size: 24px; font-weight: 700; }
-        .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 1.5rem 0; }
-        .stat { background: #f9fafb; padding: 10px 5px; border-radius: 8px; }
-        .stat-num { font-size: 18px; font-weight: 700; }
-        .stat-label { font-size: 11px; color: #6b7280; }
-
-        .identity-summary { text-align: left; background: #f3f4f6; padding: 12px; border-radius: 8px; margin-bottom: 1.5rem; font-size: 13px; }
-        .review-item { text-align: left; padding: 12px; border-radius: 8px; border: 1px solid #eee; margin-bottom: 10px; font-size: 13px; }
-        .rw-correct { border-left: 4px solid #10b981; }
-        .rw-wrong { border-left: 4px solid #ef4444; }
-
-        #phase-identity, #phase-quiz, #phase-result { display: none; }
-    </style>
-</head>
-<body>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font-sans); }
+  .wrap { padding: 1.5rem 0; max-width: 720px; margin: auto; }
+  .header { background: #0d2a4a; color: #fff; border-radius: var(--border-radius-lg); padding: 1.5rem; margin-bottom: 1.5rem; }
+  .header h1 { font-size: 18px; font-weight: 500; margin-bottom: 4px; }
+  .header p { font-size: 13px; opacity: 0.7; }
+  .section-title { font-size: 14px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.05em; }
+  .identity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1.5rem; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 13px; color: var(--color-text-secondary); }
+  .field input, .field select { height: 36px; padding: 0 10px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 14px; }
+  .field.full { grid-column: 1 / -1; }
+  .progress-bar { height: 4px; background: var(--color-border-tertiary); border-radius: 2px; margin-bottom: 1.5rem; overflow: hidden; }
+  .progress-fill { height: 100%; background: #1d6fa5; border-radius: 2px; transition: width 0.3s; }
+  .q-counter { font-size: 13px; color: var(--color-text-secondary); margin-bottom: 8px; }
+  .q-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .q-text { font-size: 15px; font-weight: 500; margin-bottom: 1rem; color: var(--color-text-primary); line-height: 1.5; }
+  .opt { display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); margin-bottom: 8px; cursor: pointer; transition: background 0.15s, border 0.15s; }
+  .opt:hover { background: var(--color-background-secondary); border-color: var(--color-border-secondary); }
+  .opt.selected { background: #e6f1fb; border-color: #185fa5; }
+  .opt.correct { background: #eaf3de; border-color: #3b6d11; }
+  .opt.wrong { background: #fcebeb; border-color: #a32d2d; }
+  .opt-letter { width: 24px; height: 24px; border-radius: 50%; background: var(--color-background-secondary); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 500; flex-shrink: 0; color: var(--color-text-secondary); }
+  .opt.selected .opt-letter { background: #185fa5; color: #fff; }
+  .opt.correct .opt-letter { background: #3b6d11; color: #fff; }
+  .opt.wrong .opt-letter { background: #a32d2d; color: #fff; }
+  .opt-text { font-size: 14px; color: var(--color-text-primary); padding-top: 2px; line-height: 1.4; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; }
+  .btn { padding: 8px 20px; border: 0.5px solid var(--color-border-secondary); border-radius: var(--border-radius-md); background: transparent; color: var(--color-text-primary); font-size: 14px; cursor: pointer; }
+  .btn:hover { background: var(--color-background-secondary); }
+  .btn-primary { background: #0d2a4a; color: #fff; border-color: #0d2a4a; }
+  .btn-primary:hover { background: #1a3d6a; }
+  .btn:disabled { opacity: 0.4; cursor: default; }
+  .result-card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 2rem; text-align: center; }
+  .score-circle { width: 100px; height: 100px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 1rem; }
+  .score-num { font-size: 28px; font-weight: 500; }
+  .score-label { font-size: 12px; opacity: 0.8; }
+  .grade { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .grade-desc { font-size: 14px; color: var(--color-text-secondary); margin-bottom: 1.5rem; }
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+  .stat { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px; }
+  .stat-num { font-size: 20px; font-weight: 500; }
+  .stat-label { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+  .identity-summary { background: var(--color-background-secondary); border-radius: var(--border-radius-md); padding: 12px 16px; text-align: left; margin-bottom: 1.5rem; font-size: 13px; }
+  .identity-summary p { color: var(--color-text-secondary); line-height: 2; }
+  .identity-summary strong { color: var(--color-text-primary); }
+  .review-section { margin-top: 1.5rem; }
+  .review-item { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px 14px; margin-bottom: 8px; font-size: 13px; }
+  .review-item.rw-correct { border-left: 3px solid #3b6d11; }
+  .review-item.rw-wrong { border-left: 3px solid #a32d2d; }
+  .review-q { font-weight: 500; margin-bottom: 6px; color: var(--color-text-primary); }
+  .review-ans { color: var(--color-text-secondary); }
+  .review-ans span { font-weight: 500; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; margin-left: 6px; }
+  .badge-ok { background: #eaf3de; color: #27500a; }
+  .badge-no { background: #fcebeb; color: #791f1f; }
+  #phase-identity, #phase-quiz, #phase-result { display: none; }
+</style>
 
 <div class="wrap">
-    <div class="header">
-        <h1>Arsitektur Smart City & Ekosistem M-Commerce</h1>
-        <p>Pertemuan 2 &bull; 20 Soal</p>
+  <div class="header">
+    <h1>Kuis: Arsitektur Smart City &amp; Ekosistem M-Commerce</h1>
+    <p>Pertemuan ke-2 &mdash; 20 Soal Pilihan Ganda</p>
+  </div>
+
+  <div id="phase-identity">
+    <p class="section-title">Data Diri</p>
+    <div class="identity-grid">
+      <div class="field full"><label>Nama Lengkap</label><input id="f-nama" type="text" placeholder="Masukkan nama lengkap"></div>
+      <div class="field"><label>NIM</label><input id="f-nim" type="text" placeholder="Nomor Induk Mahasiswa"></div>
+      <div class="field"><label>Kelas</label><input id="f-kelas" type="text" placeholder="Contoh: 17.4A.04"></div>
+      <div class="field full"><label>Tanggal</label><input id="f-tanggal" type="date"></div>
     </div>
+    <button class="btn btn-primary" onclick="startQuiz()">Mulai Kuis</button>
+  </div>
 
-    <div id="phase-identity">
-        <p class="section-title">Data Mahasiswa</p>
-        <div class="identity-grid">
-            <div class="field"><label>Nama Lengkap</label><input id="f-nama" type="text" placeholder="Nama Mahasiswa"></div>
-            <div class="field"><label>NIM</label><input id="f-nim" type="number" placeholder="Nomor Induk Mahasiswa"></div>
-            <div class="field"><label>Kelas</label><input id="f-kelas" type="text" placeholder="Contoh: 17.4A.01"></div>
-            <div class="field"><label>Tanggal</label><input id="f-tanggal" type="date"></div>
-        </div>
-        <button class="btn btn-primary" onclick="startQuiz()" style="width: 100%;">Mulai Kuis Sekarang</button>
+  <div id="phase-quiz">
+    <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
+    <p class="q-counter" id="qcounter"></p>
+    <div id="q-area"></div>
+    <div class="nav">
+      <button class="btn" id="btn-prev" onclick="goQ(-1)">&#8592; Sebelumnya</button>
+      <span id="q-dot" style="font-size:13px;color:var(--color-text-secondary)"></span>
+      <button class="btn btn-primary" id="btn-next" onclick="goQ(1)">Selanjutnya &#8594;</button>
     </div>
-
-    <div id="phase-quiz">
-        <div class="progress-bar"><div class="progress-fill" id="prog"></div></div>
-        <p class="q-counter" id="qcounter"></p>
-        <div id="q-area"></div>
-        
-        <div class="nav">
-            <button class="btn btn-prev" id="btn-prev" onclick="goQ(-1)">Kembali</button>
-            <button class="btn btn-primary" id="btn-next" onclick="goQ(1)">Lanjut</button>
-        </div>
-        <button class="btn btn-primary" id="btn-submit" onclick="submitQuiz()" style="display:none; width:100%; margin-top:15px; background:#059669;">Selesai & Kirim</button>
+    <div style="margin-top:1rem;text-align:center">
+      <button class="btn btn-primary" id="btn-submit" onclick="submitQuiz()" style="display:none;background:#0f6e56;border-color:#0f6e56;">Selesai &amp; Lihat Hasil</button>
     </div>
+  </div>
 
-    <div id="phase-result">
-        <div class="result-card">
-            <div id="score-circle-wrap"></div>
-            <h2 id="r-grade" style="font-size: 1.2rem; margin-bottom: 5px;"></h2>
-            <p id="r-desc" style="font-size: 0.9rem; color: #666; margin-bottom: 15px;"></p>
-            
-            <div class="stats-row">
-                <div class="stat"><p class="stat-num" id="r-benar" style="color:#10b981"></p><p class="stat-label">Benar</p></div>
-                <div class="stat"><p class="stat-num" id="r-salah" style="color:#ef4444"></p><p class="stat-label">Salah</p></div>
-                <div class="stat"><p class="stat-num" id="r-kosong" style="color:#f59e0b"></p><p class="stat-label">Kosong</p></div>
-            </div>
-
-            <div class="identity-summary" id="r-identity"></div>
-
-            <div style="display:flex; flex-direction:column; gap:10px;">
-                <button class="btn btn-primary" onclick="savePDF()">Simpan PDF</button>
-                <button class="btn btn-prev" onclick="location.reload()">Ulangi Kuis</button>
-            </div>
-
-            <div class="review-section" id="review-area" style="margin-top: 20px;"></div>
-        </div>
+  <div id="phase-result">
+    <div class="result-card">
+      <div id="score-circle-wrap"></div>
+      <p class="grade" id="r-grade"></p>
+      <p class="grade-desc" id="r-desc"></p>
+      <div class="stats-row">
+        <div class="stat"><p class="stat-num" id="r-benar" style="color:#3b6d11"></p><p class="stat-label">Benar</p></div>
+        <div class="stat"><p class="stat-num" id="r-salah" style="color:#a32d2d"></p><p class="stat-label">Salah</p></div>
+        <div class="stat"><p class="stat-num" id="r-kosong" style="color:#ba7517"></p><p class="stat-label">Tidak Dijawab</p></div>
+      </div>
+      <div class="identity-summary" id="r-identity"></div>
+      <div style="display:flex;gap:10px;justify-content:center;margin-bottom:1.5rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="savePDF()">Simpan Hasil ke PDF</button>
+        <button class="btn" onclick="location.reload()">Ulangi Kuis</button>
+      </div>
+      <div class="review-section" id="review-area"></div>
     </div>
+  </div>
 </div>
 
 <script>
-    // Data Qs dan Logika JS tetap sama seperti file asli Anda, 
-    // hanya ditambahkan penyesuaian CSS di atas agar responsif.
-    // (Gunakan script dari file index.html yang Anda unggah di sini)
-    
-    // -- Paste script dari file asli di sini --
-    const Qs = [
-      { q:"Apa definisi inti dari Smart City menurut materi pertemuan ke-2?", opts:["Kota yang memiliki banyak gedung pencakar langit modern","Kota yang memanfaatkan TIK untuk mengelola sumber daya dan layanan secara efisien","Kota yang memiliki jaringan jalan tol yang luas","Kota yang seluruh warganya menggunakan smartphone"], ans:1 },
-      // ... (lanjutkan sampai soal ke-20)
-    ];
+const Qs = [
+  { q:"Apa definisi inti dari Smart City menurut materi pertemuan ke-2?", opts:["Kota yang memiliki banyak gedung pencakar langit modern","Kota yang memanfaatkan TIK untuk mengelola sumber daya dan layanan secara efisien","Kota yang memiliki jaringan jalan tol yang luas","Kota yang seluruh warganya menggunakan smartphone"], ans:1 },
+  { q:"Infrastruktur fisik kota dalam konteks hubungan Smart City dan M-Commerce mencakup...", opts:["Aplikasi penjualan lokal dan etalase digital UMKM","Jaringan Wi-Fi publik, koneksi 5G area bisnis, dan sensor IoT tersebar","Sistem GPS dan identitas digital saja","Transaksi real-time dan aplikasi e-wallet"], ans:1 },
+  { q:"Mekanisme penghubung antara infrastruktur fisik kota dan output ekonomi M-Commerce adalah...", opts:["Big Data Analytics dan AI","Lokasi Geografis (GPS) dan Sistem Identitas Digital","Blockchain dan cryptocurrency","Radio frequency dan kabel serat optik"], ans:1 },
+  { q:"Manakah yang BUKAN merupakan salah satu dari 6 pilar ekosistem kota cerdas?", opts:["Smart Governance","Smart Mobility","Smart Economy","Smart Military"], ans:3 },
+  { q:"Smart Economy dalam ekosistem kota cerdas berfokus pada...", opts:["Transportasi terintegrasi seperti E-Parking dan EV","Ekonomi berbasis inovasi termasuk UMKM Digital, transaksi QRIS, dan Startup","Pemerintahan digital yang transparan dengan Open Data","Kualitas hidup tinggi melalui Telehealth dan Edu-Tech"], ans:1 },
+  { q:"Dalam mekanisme Smart Retail & Urban Commerce, apa yang dimaksud dengan Geo-Fencing?", opts:["Sistem pagar listrik di sekitar area bisnis","Pengguna menerima notifikasi promo toko terdekat secara otomatis saat melewati area tertentu","Teknologi pendeteksi intrusi pada jaringan komputer","Sistem zonasi kota berbasis data transaksi"], ans:1 },
+  { q:"Apa fungsi utama dari Pembayaran Digital & Dompet Elektronik dalam Smart City?", opts:["Menggantikan seluruh toko fisik dengan toko online","Infrastruktur non-tunai menyeluruh termasuk parkir, tiket transportasi, dan pajak daerah","Menyimpan data pribadi warga kota secara terpusat","Mengelola anggaran pemerintah daerah secara otomatis"], ans:1 },
+  { q:"Dalam integrasi layanan publik, 'Pasar Digital Binaan' memungkinkan warga untuk...", opts:["Berbelanja produk impor dari luar negeri","Berbelanja produk UMKM lokal langsung dari ekosistem digital Pemda","Mendapatkan layanan kesehatan online gratis","Mengajukan perizinan usaha secara digital"], ans:1 },
+  { q:"Apa 'Paradigma Baru' dalam siklus umpan balik transaksi M-Commerce sebagai sensor kota?", opts:["Setiap transaksi digital adalah aktivitas jual-beli biasa semata","Setiap transaksi digital adalah sensor perilaku ekonomi warga","Pemerintah tidak perlu memantau transaksi digital warga","Data transaksi hanya berguna untuk kepentingan perpajakan"], ans:1 },
+  { q:"Sumber data kota cerdas dari 'Pipa Big Data' yang berasal dari aktivitas pengiriman makanan/barang disebut...", opts:["E-Wallet","App Pemda","Location Delivery","Layanan Publik"], ans:2 },
+  { q:"Dalam 'Intelijen Tata Ruang', jika terdeteksi lonjakan transaksi digital di area perumahan, pemkot akan...", opts:["Membangun pusat perbelanjaan modern berskala besar","Menetapkannya sebagai sentra UMKM baru","Melarang kegiatan usaha di area tersebut","Menaikkan tarif pajak properti di area tersebut"], ans:1 },
+  { q:"'Sistem Rating Kota' dalam kebijakan pajak & bantuan UMKM menilai UMKM berdasarkan...", opts:["Jumlah karyawan dan luas toko fisik","Volume transaksi digital melalui QRIS","Lama berdirinya usaha tersebut","Lokasi geografis usaha di dalam kota"], ans:1 },
+  { q:"Apa contoh konkret dari 'Dampak Infrastruktur' dari zonasi kota berbasis klasterisasi?", opts:["Subsidi langsung kepada UMKM berupa uang tunai","Kecamatan kuliner ditetapkan sebagai Smart Kuliner Zone dengan Wi-Fi publik dan meja pejalan kaki","Pembangunan gedung perkantoran modern di setiap kecamatan","Pengurangan jalur kendaraan untuk pejalan kaki"], ans:1 },
+  { q:"Dalam IoT lingkungan Kota Bekasi, Sistem Peringatan Dini Banjir (EWS) bekerja dengan cara...", opts:["Warga melapor banjir secara manual melalui aplikasi","Sensor fisik di sungai kritis mengirimkan data ketinggian air nirkabel secara real-time","Kamera CCTV merekam ketinggian air dan dilaporkan petugas","Drone memantau kondisi sungai setiap hari"], ans:1 },
+  { q:"Dalam studi kasus Kota Bekasi, 'Infrastruktur Jaringan' yang dibangun mencakup...", opts:["FO 48 Core dan 1000 titik Wi-Fi program Bekasi Terus Terkoneksi","Jaringan 5G eksklusif di pusat bisnis saja","Kabel tembaga untuk 500 titik internet publik","Satelit komunikasi khusus pemerintah daerah"], ans:0 },
+  { q:"Aplikasi SOROT (Smart Online Reporting Observation Tools) di Kota Bekasi berfungsi sebagai...", opts:["Platform e-commerce khusus UMKM Bekasi","Input warga digital: setiap masalah fisik kota terdigitalisasi menjadi tiket laporan","Sistem absensi pegawai pemerintah daerah","Aplikasi pemantau kualitas udara real-time"], ans:1 },
+  { q:"Dalam 5 Dimensi Integrasi Perkotaan Digital, 'Ekosistem Non-Tunai' mencakup teknologi...", opts:["Bluetooth dan WiFi untuk pembayaran","NFC, QRIS, dan E-Wallet untuk pajak, parkir, dan transportasi umum","Barcode konvensional dan mesin EDC","Kartu ATM dan rekening bank konvensional"], ans:1 },
+  { q:"Dalam 'Mesin Kebijakan Berbasis Perilaku Transaksi', urutan langkah yang benar adalah...", opts:["Aktivitas M-Commerce → Intervensi & Bantuan → Sistem Rating Kota → Kapasitas Meningkat","Aktivitas M-Commerce → Sistem Rating Kota → Intervensi & Bantuan → Kapasitas Meningkat","Sistem Rating Kota → Aktivitas M-Commerce → Kapasitas Meningkat → Intervensi","Kapasitas Meningkat → Aktivitas M-Commerce → Sistem Rating Kota → Intervensi"], ans:1 },
+  { q:"Manakah yang merupakan perbedaan 'Ketahanan Pasar' antara ekonomi tradisional dan ekonomi berbasis Smart City?", opts:["Ekonomi tradisional lebih kuat menghadapi produk asing karena pasar fisik lebih kokoh","Smart City memprioritaskan dan mensubsidi visibilitas produk lokal kepada warganya melalui m-commerce","Tidak ada perbedaan signifikan antara keduanya dalam hal ketahanan pasar","Smart City justru membuka pintu lebih lebar untuk produk asing bersaing"], ans:1 },
+  { q:"Salah satu dari '4 Peran Vital M-Commerce bagi Negara' dalam sintesis akhir adalah sebagai 'Akselerator PDB Regional', yang berarti...", opts:["Menggerakkan roda ekonomi secara presisi mulai dari tingkat hiper-lokal hingga agregasi nasional","Hanya berfokus pada pertumbuhan ekonomi di ibu kota saja","Menggantikan peran bank konvensional dalam menyalurkan kredit","Meningkatkan pendapatan pajak pemerintah pusat secara langsung"], ans:0 }
+];
 
-    // Salin seluruh fungsi init(), startQuiz(), renderQ(), selectOpt(), goQ(), submitQuiz(), showResult(), dan savePDF() dari file asli Anda.
-    // Kode ini akan bekerja sempurna dengan tampilan baru yang lebih mobile-friendly.
+let cur = 0, answers = new Array(Qs.length).fill(null), identity = {};
+
+function init() {
+  document.getElementById('phase-identity').style.display = 'block';
+  const d = new Date();
+  document.getElementById('f-tanggal').value = d.toISOString().split('T')[0];
+}
+
+function startQuiz() {
+  const nama = document.getElementById('f-nama').value.trim();
+  const nim = document.getElementById('f-nim').value.trim();
+  const kelas = document.getElementById('f-kelas').value.trim();
+  const tanggal = document.getElementById('f-tanggal').value;
+  if (!nama || !nim || !kelas || !tanggal) { alert('Mohon lengkapi semua data diri terlebih dahulu.'); return; }
+  identity = { nama, nim, kelas, tanggal };
+  document.getElementById('phase-identity').style.display = 'none';
+  document.getElementById('phase-quiz').style.display = 'block';
+  renderQ();
+}
+
+function renderQ() {
+  const q = Qs[cur];
+  const pct = ((cur + 1) / Qs.length * 100).toFixed(0);
+  document.getElementById('prog').style.width = pct + '%';
+  document.getElementById('qcounter').textContent = 'Soal ' + (cur + 1) + ' dari ' + Qs.length;
+  document.getElementById('q-dot').textContent = (cur + 1) + ' / ' + Qs.length;
+  const letters = ['A','B','C','D'];
+  let html = '<div class="q-card"><p class="q-text">' + (cur+1) + '. ' + q.q + '</p>';
+  q.opts.forEach((o, i) => {
+    const sel = answers[cur] === i ? ' selected' : '';
+    html += '<div class="opt' + sel + '" onclick="selectOpt(' + i + ')"><div class="opt-letter">' + letters[i] + '</div><div class="opt-text">' + o + '</div></div>';
+  });
+  html += '</div>';
+  document.getElementById('q-area').innerHTML = html;
+  document.getElementById('btn-prev').disabled = cur === 0;
+  const isLast = cur === Qs.length - 1;
+  document.getElementById('btn-next').style.display = isLast ? 'none' : 'inline-block';
+  document.getElementById('btn-submit').style.display = isLast ? 'inline-block' : 'none';
+}
+
+function selectOpt(i) {
+  answers[cur] = i;
+  renderQ();
+}
+
+function goQ(dir) {
+  cur = Math.max(0, Math.min(Qs.length - 1, cur + dir));
+  renderQ();
+}
+
+function submitQuiz() {
+  const unanswered = answers.filter(a => a === null).length;
+  if (unanswered > 0 && !confirm(unanswered + ' soal belum dijawab. Tetap selesaikan kuis?')) return;
+  document.getElementById('phase-quiz').style.display = 'none';
+  document.getElementById('phase-result').style.display = 'block';
+  showResult();
+}
+
+function showResult() {
+  let benar = 0, salah = 0, kosong = 0;
+  answers.forEach((a, i) => {
+    if (a === null) kosong++;
+    else if (a === Qs[i].ans) benar++;
+    else salah++;
+  });
+  const score = Math.round((benar / Qs.length) * 100);
+  let grade, desc, bg;
+  if (score >= 90) { grade = 'A - Sangat Baik'; desc = 'Luar biasa! Penguasaan materi sangat baik.'; bg = '#3b6d11'; }
+  else if (score >= 80) { grade = 'B - Baik'; desc = 'Bagus! Pemahaman materi sudah baik.'; bg = '#185fa5'; }
+  else if (score >= 70) { grade = 'C - Cukup'; desc = 'Cukup baik, perlu sedikit perbaikan.'; bg = '#ba7517'; }
+  else if (score >= 60) { grade = 'D - Kurang'; desc = 'Perlu belajar lebih giat lagi.'; bg = '#993c1d'; }
+  else { grade = 'E - Tidak Lulus'; desc = 'Perlu mengulang materi dari awal.'; bg = '#a32d2d'; }
+
+  document.getElementById('score-circle-wrap').innerHTML =
+    '<div class="score-circle" style="background:' + bg + ';color:#fff;margin-bottom:1rem">' +
+    '<span class="score-num">' + score + '</span><span class="score-label">/ 100</span></div>';
+  document.getElementById('r-grade').textContent = grade;
+  document.getElementById('r-desc').textContent = desc;
+  document.getElementById('r-benar').textContent = benar;
+  document.getElementById('r-salah').textContent = salah;
+  document.getElementById('r-kosong').textContent = kosong;
+
+  const tgl = new Date(identity.tanggal + 'T00:00:00');
+  const tglStr = tgl.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  document.getElementById('r-identity').innerHTML =
+    '<p><strong>Nama:</strong> ' + identity.nama + '</p>' +
+    '<p><strong>NIM:</strong> ' + identity.nim + '</p>' +
+    '<p><strong>Kelas:</strong> ' + identity.kelas + '</p>' +
+    '<p><strong>Tanggal:</strong> ' + tglStr + '</p>';
+
+  const letters = ['A','B','C','D'];
+  let rev = '';
+  Qs.forEach((q, i) => {
+    const a = answers[i];
+    const ok = a === q.ans;
+    const cls = (a === null) ? 'rw-wrong' : (ok ? 'rw-correct' : 'rw-wrong');
+    const badge = (a === null) ? '<span class="badge badge-no">Tidak dijawab</span>' : (ok ? '<span class="badge badge-ok">Benar</span>' : '<span class="badge badge-no">Salah</span>');
+    rev += '<div class="review-item ' + cls + '"><p class="review-q">' + (i+1) + '. ' + q.q + badge + '</p><p class="review-ans">';
+    if (a !== null && !ok) rev += 'Jawaban kamu: <span>' + letters[a] + '. ' + q.opts[a] + '</span><br>';
+    rev += 'Jawaban benar: <span>' + letters[q.ans] + '. ' + q.opts[q.ans] + '</span></p></div>';
+  });
+  document.getElementById('review-area').innerHTML = '<p class="section-title" style="text-align:left;margin-bottom:12px">Review Jawaban</p>' + rev;
+}
+
+function savePDF() {
+  let benar = 0, salah = 0, kosong = 0;
+  answers.forEach((a, i) => {
+    if (a === null) kosong++;
+    else if (a === Qs[i].ans) benar++;
+    else salah++;
+  });
+  const score = Math.round((benar / Qs.length) * 100);
+  let grade;
+  if (score >= 90) grade = 'A - Sangat Baik';
+  else if (score >= 80) grade = 'B - Baik';
+  else if (score >= 70) grade = 'C - Cukup';
+  else if (score >= 60) grade = 'D - Kurang';
+  else grade = 'E - Tidak Lulus';
+
+  const tgl = new Date(identity.tanggal + 'T00:00:00');
+  const tglStr = tgl.toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+  const letters = ['A','B','C','D'];
+
+  let reviewRows = '';
+  Qs.forEach((q, i) => {
+    const a = answers[i];
+    const ok = a !== null && a === q.ans;
+    const status = a === null ? 'Tidak dijawab' : (ok ? 'BENAR' : 'SALAH');
+    const statusColor = a === null ? '#ba7517' : (ok ? '#2d6a11' : '#a32d2d');
+    const jawaban = a !== null ? letters[a] + '. ' + q.opts[a] : '-';
+    const correct = letters[q.ans] + '. ' + q.opts[q.ans];
+    reviewRows += `<tr style="border-bottom:0.5px solid #e0e0e0">
+      <td style="padding:6px 8px;font-size:11px;vertical-align:top;width:28px">${i+1}</td>
+      <td style="padding:6px 8px;font-size:11px;vertical-align:top;max-width:200px">${q.q}</td>
+      <td style="padding:6px 8px;font-size:11px;vertical-align:top;max-width:160px">${jawaban}</td>
+      <td style="padding:6px 8px;font-size:11px;vertical-align:top;max-width:160px">${correct}</td>
+      <td style="padding:6px 8px;font-size:11px;vertical-align:top;font-weight:500;color:${statusColor}">${status}</td>
+    </tr>`;
+  });
+
+  const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Hasil Kuis</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 24px; color: #1a1a1a; }
+    .header { background: #0d2a4a; color: #fff; padding: 20px 24px; border-radius: 8px; margin-bottom: 20px; }
+    .header h1 { font-size: 18px; margin: 0 0 4px; }
+    .header p { font-size: 12px; margin: 0; opacity: 0.7; }
+    .score-box { display: flex; align-items: center; gap: 20px; background: #f5f5f5; border-radius: 8px; padding: 16px 20px; margin-bottom: 16px; }
+    .score-circle { width: 80px; height: 80px; border-radius: 50%; background: #0d2a4a; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .score-circle .num { font-size: 24px; font-weight: bold; }
+    .score-circle .lbl { font-size: 10px; }
+    .info-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .info-cell { font-size: 13px; }
+    .info-cell strong { display: inline-block; min-width: 80px; }
+    .stats { display: flex; gap: 12px; margin-bottom: 16px; }
+    .stat { flex: 1; background: #f5f5f5; border-radius: 6px; padding: 10px; text-align: center; }
+    .stat .n { font-size: 20px; font-weight: bold; }
+    .stat .l { font-size: 11px; color: #666; }
+    .grade-box { background: #0d2a4a; color: #fff; border-radius: 6px; padding: 10px 16px; text-align: center; margin-bottom: 16px; }
+    .grade-box .g { font-size: 18px; font-weight: bold; }
+    table { width: 100%; border-collapse: collapse; }
+    thead { background: #0d2a4a; color: #fff; }
+    thead th { padding: 8px; font-size: 11px; text-align: left; }
+    tbody tr:nth-child(even) { background: #f9f9f9; }
+    .footer { margin-top: 16px; font-size: 10px; color: #999; text-align: center; }
+  </style></head><body>
+  <div class="header"><h1>Hasil Kuis: Arsitektur Smart City &amp; Ekosistem M-Commerce</h1><p>Pertemuan ke-2 &mdash; Universitas BSI</p></div>
+  <div class="score-box">
+    <div class="score-circle"><span class="num">${score}</span><span class="lbl">/ 100</span></div>
+    <div>
+      <div class="info-row">
+        <div class="info-cell"><strong>Nama:</strong> ${identity.nama}</div>
+        <div class="info-cell"><strong>NIM:</strong> ${identity.nim}</div>
+        <div class="info-cell"><strong>Kelas:</strong> ${identity.kelas}</div>
+        <div class="info-cell"><strong>Tanggal:</strong> ${tglStr}</div>
+      </div>
+    </div>
+  </div>
+  <div class="grade-box"><span class="g">Grade: ${grade}</span></div>
+  <div class="stats">
+    <div class="stat"><div class="n" style="color:#2d6a11">${benar}</div><div class="l">Benar</div></div>
+    <div class="stat"><div class="n" style="color:#a32d2d">${salah}</div><div class="l">Salah</div></div>
+    <div class="stat"><div class="n" style="color:#ba7517">${kosong}</div><div class="l">Tidak Dijawab</div></div>
+    <div class="stat"><div class="n">${Qs.length}</div><div class="l">Total Soal</div></div>
+  </div>
+  <table>
+    <thead><tr><th>No</th><th>Pertanyaan</th><th>Jawaban Kamu</th><th>Jawaban Benar</th><th>Status</th></tr></thead>
+    <tbody>${reviewRows}</tbody>
+  </table>
+  <div class="footer">Dicetak otomatis dari Sistem Kuis Smart City &amp; M-Commerce &mdash; ${new Date().toLocaleString('id-ID')}</div>
+  </body></html>`;
+
+  const blob = new Blob([html], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  const w = window.open(url, '_blank');
+  if (w) {
+    w.addEventListener('load', () => {
+      setTimeout(() => { w.print(); }, 500);
+    });
+  }
+}
+
+init();
 </script>
-</body>
-</html>
